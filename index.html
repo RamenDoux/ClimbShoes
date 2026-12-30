@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sélecteur de chaussons d'escalade</title>
+<meta name="claude:search" content="Comparateur interactif de chaussons d'escalade, en français. On règle des curseurs (pointure, largeur, confort, bloc ou voie, rigidité, cambrure, niveau, budget), le chausson dessiné se déforme et 44 modèles se classent par compatibilité avec une taille conseillée. Comparaison côte à côte. Fond bleu et orange. Climbing shoe finder.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151f);--ink:light-dark(#131a2a,#eef1f7);--soft:light-dark(#566079,#a9b2c6);--line:light-dark(#d9d3c6,#2d3648);--sand:light-dark(#f4ead8,#1a2130);--blue:#1a4fc4;--or:#ff7a2e;--link:light-dark(#1a4fc4,#8fb3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:34px}p{margin:0}
+.w{max-width:1240px;margin:auto;padding:0 max(16px,4vw)}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@700;800&display=swap">
+</head><body>
+<style>
+.hero{background:var(--blue);color:#fff;padding:28px 0 36px}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.hero .intro{margin:8px 0 18px;max-width:60ch}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.pre button,.chips button{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #ffffff80;background:none;color:#fff;font-weight:600}
+.pre button:hover{background:#ffffff22}
+.chips button[aria-pressed=true]{background:#fff;color:#12398f;border-color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:start}
+.draw{position:sticky;top:16px;background:#143f9f;border-radius:18px;padding:18px}
+.draw svg{display:block;width:100%;height:auto}
+.draw p{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 30px}
+.f label{font-weight:700;font-size:17px}
+.f .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.f .top select{background:#143f9f;color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 6px;font-size:16px}
+.f output{display:block;font-size:15px}
+.f .ends{display:flex;justify-content:space-between;font-size:14px;color:#dbe5ff}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#ffffff66}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:#ffffff66}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50% 46% 54% 44%;background:var(--or);border:3px solid #fff}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--or);border:3px solid #fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+@media(max-width:860px){.draw{position:static}.stage{grid-template-columns:minmax(0,1fr);gap:22px}.draw{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}}
+@media(max-width:560px){.ctl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero"><div class="w">
+<h1>Trouver son chausson d'escalade</h1>
+<p class="intro">Réglez les curseurs selon votre pied et votre pratique : le classement se met à jour tout de suite.</p>
+<div class="pre" id="pre"></div>
+<div class="stage">
+<div class="draw"><div><p><b>Profil recherché</b><span id="t1"></span></p><svg id="side" viewBox="0 0 330 180" role="img" aria-label="Profil du chausson recherché"></svg></div>
+<div><p><b>Vu de dessous</b><span id="t2"></span></p><svg id="sole" viewBox="0 0 330 130" role="img" aria-label="Semelle du chausson recherché"></svg></div></div>
+<div><div class="ctl" id="ctl"></div>
+<div class="ctl" style="margin-top:20px"><div class="f"><b>Fermeture</b><div class="chips" id="clo"></div></div><div class="f"><b>Forme des orteils</b><div class="chips" id="toe"></div></div></div></div>
+</div></div></header>
+
+<style>
+.res{padding:36px 0 44px}.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.bar .q{display:flex;flex-wrap:wrap;gap:8px}
+.bar input,.bar select,.more{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+#list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px}
+#list>li{background:var(--sand);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+#list .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+#list h3{font-size:24px}#list .br{color:var(--soft);font-size:15px}
+#list .pc{font:800 34px/1 "Barlow Semi Condensed",sans-serif;text-align:right}
+#list .pc small{display:block;font:500 13px/1.3 Barlow,sans-serif;color:var(--soft)}
+#list svg{width:100%;max-height:120px}
+#list>li.one{background:var(--or);color:#1b1208}#list>li.one .br,#list>li.one .pc small,#list>li.one dt{color:#3d2207}
+#list>li.one .m i{background:#1b1208}#list>li.one .m{background:#ffffff70}
+#list dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#list dt{font-size:14px;color:var(--soft)}#list dd{margin:0;font-weight:700}
+.why{font-size:15px}
+.r{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center;font-size:14px}
+.m{height:8px;border-radius:4px;background:light-dark(#dccfb6,#323c50);overflow:hidden}.m i{display:block;height:100%;background:var(--link)}
+.cmp{min-height:44px;border-radius:10px;border:2px solid currentColor;background:none;font-weight:700;margin-top:auto}
+.cmp[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.more{margin:20px auto 0;display:block;padding:0 24px;font-weight:700}
+.vs{background:var(--blue);color:#fff;padding:36px 0 44px}
+.vs .note{margin:6px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 36px}
+.grid h3{font-size:21px;margin-bottom:8px}
+.g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;font-size:15px;margin-bottom:8px}
+.g .m{grid-column:1/3;background:#ffffff33}.g .m i{background:#fff}.g.a .m i{background:var(--or)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.pick button{min-height:44px;border:0;border-radius:22px;padding:0 16px;background:#143f9f;color:#fff;font-weight:600}
+.meth{padding:36px 0 110px}.meth .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 36px;margin-top:16px}
+.meth h3{font-size:21px;margin-bottom:4px}
+#dock{position:fixed;inset:auto 0 0;background:var(--ink);color:var(--bg);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:16px;align-items:center;z-index:5}
+#dock a{color:inherit;font-weight:700;min-height:44px;display:flex;align-items:center;flex:none}
+</style>
+<main><section class="res" id="resultats"><div class="w">
+<div class="bar"><div><h2>Les plus compatibles</h2><p id="cnt" aria-live="polite"></p></div>
+<div class="q"><input id="q" type="search" placeholder="Marque ou modèle" aria-label="Chercher une marque ou un modèle"><select id="sort" aria-label="Trier"><option value="s">Compatibilité</option><option value="p">Prix croissant</option><option value="c">Confort</option><option value="w">Du plus large</option></select></div></div>
+<ol id="list"></ol><button class="more" id="more">Voir tous les modèles</button>
+</div></section>
+<section class="vs" id="comparer"><div class="w"><h2>Côte à côte</h2><p class="note" id="vn"></p><div class="pick" id="pick"></div><div class="grid" id="vs"></div></div></section>
+<section class="meth"><div class="w"><h2>D'où viennent les chiffres</h2><div class="cols">
+<div><h3>Taille conseillée</h3><p>Pour la plupart des modèles, écart médian déclaré par des grimpeurs entre leur pointure de ville et celle de leur chausson. Le nombre de retours est affiché. À défaut, c'est le conseil d'un vendeur ou un écart estimé.</p></div>
+<div><h3>Confort et largeur</h3><p>Le confort est la moyenne des notes de deux tests comparatifs anglophones quand elles existent. La largeur traduit sur 5 les descriptions des fabricants, vendeurs et testeurs. Le signe ≈ indique une estimation.</p></div>
+<div><h3>Rigidité, cambrure, pratique, niveau</h3><p>Notes de synthèse sur 5, établies d'après les fiches et les tests. Elles servent à situer les modèles entre eux, ce ne sont pas des mesures.</p></div>
+<div><h3>Prix</h3><p>Relevés en France fin décembre 2026, souvent au tarif conseillé. Un modèle sans prix relevé reste visible quel que soit le budget.</p></div>
+<div><h3>Avant d'acheter</h3><p>Essayez en fin de journée, une demi-taille au-dessus et au-dessous. Orteils au contact, talon sans vide, aucune douleur vive.</p></div>
+</div></div></section></main>
+<div id="dock"><span id="dk"></span><a href="#resultats">Voir</a></div>
+<script>{
+const $=i=>document.getElementById(i);
+// marque, modèle, largeur 1-5, écart pointure, nb retours, confort /10, rigidité, cambrure, 1 bloc→5 voie, niveau, fermeture S/L/E, orteils E/G/C, prix, champs estimés (w o c)
+const D=[
+["La Sportiva","Tarantula",4,-1,121,7.5,3,1,3,1,"S","E",95,"c"],
+["La Sportiva","Tarantulace",4,-.5,63,8,3,1,4,1,"L","",0,""],
+["La Sportiva","Finale",2,-1,64,8.8,3,1.5,4,2,"L","C",0,""],
+["La Sportiva","Mythos",2,-1.5,28,8.9,2,1,5,2,"L","",0,""],
+["La Sportiva","Katana",3,-1,38,7.5,4,2.5,4,3,"S","",149.9,"wc"],
+["La Sportiva","Katana Lace",3,-1.5,79,8.1,4,2.5,5,4,"L","EGC",0,""],
+["La Sportiva","TC Pro",3,-1,34,9,5,1.5,5,4,"L","",0,""],
+["La Sportiva","Miura",2,-1.5,28,6.5,4,2,4,4,"L","",120,"c"],
+["La Sportiva","Miura VS",2,-1,33,6,4.5,3,4,4,"S","",0,"wc"],
+["La Sportiva","Otaki",3.5,-1,42,7,4,3,4,4,"S","EG",169.9,""],
+["La Sportiva","Skwama",4,-2,196,8.5,2,4,2,4,"S","EG",159.9,""],
+["La Sportiva","Solution",2,-1.5,98,7.3,3,5,1.5,4,"S","E",164.95,""],
+["La Sportiva","Ondra Comp",3.5,-2,49,6.7,1.5,4,1,5,"S","",0,""],
+["Scarpa","Origin VS",3,0,15,8.5,2,1,2.5,1,"S","G",0,"c"],
+["Scarpa","Helix",3,-.5,25,8.5,3,1,5,2,"L","G",0,"c"],
+["Scarpa","Veloce",5,-1,73,8.5,1.5,2.5,2,2.5,"S","C",149.95,"c"],
+["Scarpa","Vapor V",2,-.5,88,7,3.5,2.5,4,3,"S","G",164.9,""],
+["Scarpa","Instinct VS",5,-1,105,7,3.5,4,2.5,4,"S","G",179.95,""],
+["Scarpa","Instinct VSR",5,-1,152,7,2.5,4,1.5,4,"S","G",179.95,"c"],
+["Scarpa","Instinct VSR LV",2,-1,112,7,2.5,4,1.5,4,"S","G",179.95,"c"],
+["Scarpa","Instinct S",3,-.5,12,7,2.5,4,1.5,4,"E","G",159.95,"c"],
+["Scarpa","Boostic R",2,-.5,11,7,5,4,4,5,"S","E",0,""],
+["Scarpa","Drago",2,-1,80,8,1,5,1,5,"S","E",0,""],
+["Scarpa","Drago LV",1,-1,99,6.1,1,5,1,5,"S","E",0,""],
+["Tenaya","Ra",3,0,15,8,2.5,2,3.5,3,"S","",134.9,"wc"],
+["Tenaya","Masai",3.5,-.5,10,8,3.5,2,4.5,3,"L","EGC",0,"c"],
+["Tenaya","Oasi",3,-1.5,30,7.5,2,4,2.5,4,"S","",140,"wc"],
+["Tenaya","Indalo",2,-1.5,69,8,3,4,2.5,4.5,"S","EGC",0,""],
+["Tenaya","Mastia",4,-2,43,7.5,3,3.5,2.5,4,"S","EG",150,"c"],
+["Simond","First Klimb",3,0,7,8.5,3,1,3,1,"S","",44.99,"wc"],
+["Simond","Klimb",3,0,32,8,3,1,3,1.5,"S","",64.99,"wc"],
+["Simond","Vertika",3,0,16,7,3,2,3,2.5,"S","",89.99,"wc"],
+["Simond","Edge Soft",3,-.5,14,7,2,3.5,2,3.5,"S","",109.99,"wc"],
+["EB","Ascension",3,0,0,8,3,1,3,1.5,"S","",79.9,"woc"],
+["EB","Strange",3,0,0,7,3,3.5,2.5,4,"L","",109.9,"wc"],
+["EB","Red",3,0,0,6.5,2.5,4,2,4,"S","",109.9,"wc"],
+["Ocun","Striker QC",3.5,0,12,8,3,1.5,3,2,"S","",89.95,"wc"],
+["Ocun","Jett QC",4,0,0,8,3,1.5,3.5,3,"S","",93,"o"],
+["Ocun","Bullit",3,0,14,9,2,4,1,4,"S","",0,"w"],
+["Black Diamond","Momentum",2,-.5,29,7.5,2,1,3,1,"S","",89.9,""],
+["Black Diamond","Aspect Pro",3,0,0,8,4.5,1.5,5,4,"L","",169.9,"w"],
+["Evolv","Defy",4,.5,33,8,2,1,3,1.5,"S","",0,""],
+["Evolv","Zenist LV",2,0,0,7,1.5,4,1,4,"S","",159.9,"oc"],
+["Five Ten","Hiangle Pro",2,-1,12,7.5,3,4,2,4.5,"S","",199.9,""]
+].map((a,id)=>({id,b:a[0],n:a[1],w:a[2],o:a[3],r:a[4],c:a[5],s:a[6],d:a[7],v:a[8],l:a[9],f:a[10],t:a[11],p:a[12],e:a[13]}));
+const near=(a,o)=>o[Math.max(0,Math.min(o.length-1,Math.round(a)-1))];
+const W=["Très étroit","Étroit","Moyen","Large","Très large"],V=["Bloc","Plutôt bloc","Bloc et voie","Plutôt voie","Voie, falaise"],S=["Très souple","Souple","Intermédiaire","Rigide","Très rigide"],C=["Plat","Peu cambré","Cambré","Très cambré","Agressif"],L=["Débutant","Débrouillé","Intermédiaire","Confirmé","Expert"],F={S:"Scratch",L:"Lacets",E:"Élastique"},T={E:"Égyptien",G:"Grec",C:"Carré"};
+const eu=x=>(x%1?x.toFixed(1):x+"").replace(".",",");
+const X=[
+["z","Pointure de ville",34,49,.5,"34","49",v=>eu(v)+" EU, pied d'environ "+(v/1.5-1.5).toFixed(1).replace(".",",")+" cm"],
+["g","Serrage",-1,1,1,"Confort","Performance",v=>["Demi-taille de plus","Taille habituelle","Demi-taille de moins"][v+1]],
+["w","Largeur du pied",1,5,.5,"Étroit","Large",v=>near(v,W),1],
+["c","Confort voulu",4,9,.5,"Secondaire","Essentiel",v=>"Au moins "+eu(v)+" sur 10",1],
+["v","Pratique",1,5,.5,"Bloc","Voie",v=>near(v,V),1],
+["l","Niveau",1,5,.5,"Débutant","Expert",v=>near(v,L),1],
+["s","Rigidité",1,5,.5,"Souple","Rigide",v=>near(v,S),1],
+["d","Cambrure",1,5,.5,"Plat","Agressif",v=>near(v,C),1],
+["p","Budget maximum",40,200,5,"40 €","Sans limite",v=>v>=200?"Sans limite":v+" €"]];
+const base={z:42,g:0,w:3,c:7,v:2.5,l:2.5,s:2.5,d:2,p:200,f:"",t:"",i:{w:2,c:1,v:1,l:1,s:1,d:1},cmp:null,q:"",o:"s",all:false};
+const P={"Je débute en salle":{l:1,c:8,v:3,s:3,d:1,p:100},"Bloc en dévers":{l:4,c:6,v:1,s:2,d:4.5,p:200},"Progresser en salle":{l:3,c:7.5,v:2.5,s:2.5,d:2.5,p:200},"Falaise":{l:3.5,c:7,v:4,s:4,d:2.5,p:200},"Grande voie":{l:3,c:9,v:5,s:4,d:1,p:200}};
+let st=structuredClone(base);
+const read=o=>{if(o&&typeof o=="object")for(const k in base)if(k in o&&(k=="cmp"||typeof o[k]==typeof base[k]))st[k]=k=="i"?{...base.i,...o.i}:o[k]};
+try{read(JSON.parse(localStorage.getItem("chausson1")))}catch{}
+
+const side=(d,f,c1,c2,k)=>{const t=(d-1)*7,a=(d-1)*7,low=`C120 ${128-a} 165 ${116-a} 212 ${122+t*.3}S282 ${130+t} 296 ${128+t}`;
+const up=`M50 38C38 70 32 96 42 118Q48 130 70 128${low}Q312 ${118+t} 298 ${104+t}C262 ${86+t*.7} 216 80 168 52Q146 38 130 32Q90 50 50 38Z`;
+const cl=f=="L"?[0,1,2,3].map(i=>`<path d="M${146+i*19} ${47+i*10}l-10 27M${165+i*19} ${56+i*9}l-32 16" stroke="#fff" stroke-width="4"/>`).join(""):f=="E"?`<path d="M136 34Q150 62 128 84L108 40Z" fill="#fff" opacity=".85"/>`:`<path d="M140 34l32 16-16 56-30-8z" fill="#fff"/><path d="M190 60l24 11-12 42-24-6z" fill="#fff"/><path d="M136 78l28 8-8 20-30-8z" fill="${c2}"/>`;
+return`<defs><clipPath id="${k}"><path d="${up}"/></clipPath></defs><path d="${up}" fill="${c1}"/><g clip-path="url(#${k})" fill="none"><path d="M20 20Q60 90 44 150L0 150V20Z" fill="${c2}"/><path d="M40 136Q48 130 70 128${low}" stroke="${c2}" stroke-width="34"/><path d="M232 60Q222 110 240 190L330 190V60Z" fill="${c2}"/>${cl}<path d="M168 56C216 84 262 ${90+t*.7} 298 ${108+t}" stroke="#ffffff55" stroke-width="5"/></g><path d="M50 38Q90 50 130 32Q92 28 50 38Z" fill="#0b1020"/><path d="M50 38l-8-16 12-4 8 20z" fill="${c1}"/>`};
+const sole=(w,d)=>{const h=24+w*6,e=20+w*2.4,a=d*3.5,m=65;return`<path d="M20 ${m}C20 ${m-e} 60 ${m-e-2} 105 ${m-e+5}C150 ${m-e+4} 175 ${m-h} 222 ${m-h}C275 ${m-h} 305 ${m-h*.6-a} 308 ${m-12-a}C310 ${m+8} 268 ${m+h} 214 ${m+h}C165 ${m+h} 140 ${m+e-6} 100 ${m+e-2}C55 ${m+e+2} 20 ${m+e} 20 ${m}Z" fill="#0b1020"/><path d="M200 ${m-h}V${m+h}M190 ${m-h}h20M190 ${m+h}h20" stroke="#ff7a2e" stroke-width="4"/><path d="M118 ${m-14}q18 14 0 28" fill="none" stroke="#ffffff55" stroke-width="4"/>`};
+
+const crit={w:["la largeur",4],c:["le confort",4],v:["la pratique",4],l:["le niveau",4],s:["la rigidité",4],d:["la cambrure",4]};
+function score(m){let a=0,b=0,parts=[];for(const k in crit){const q=st.i[k];if(!q)continue;const g=k=="c"?Math.max(0,st.c-m.c):Math.abs(st[k]-m[k]);const s=Math.max(0,1-(g/3.2)**1.25);a+=s*q;b+=q;parts.push([s,crit[k][0]])}
+if(st.t){a+=m.t?m.t.includes(st.t)?1:.3:.6;b+=1;parts.push([m.t?m.t.includes(st.t)?1:.3:.7,"la forme des orteils"])}
+parts.sort((x,y)=>x[0]-y[0]);return{s:b?Math.round(a/b*100):0,parts}}
+const size=m=>st.z+m.o-st.g*.5,eur=m=>m.p?(m.p%1?m.p.toFixed(2).replace(".",","):m.p)+" €":"Non relevé",est=(m,k)=>m.e.includes(k)?"≈ ":"";
+const col={"La Sportiva":"#e8b400","Scarpa":"#2aa7b8","Tenaya":"#d8434e","Simond":"#5b7fe0","EB":"#c6528f","Ocun":"#7a9a2e","Black Diamond":"#7b8294","Evolv":"#8a63c9","Five Ten":"#d3622a"};
+
+$("pre").innerHTML=Object.keys(P).map(k=>`<button type="button" data-p="${k}">${k}</button>`).join("")+`<button type="button" data-p="">Réinitialiser</button>`;
+$("ctl").innerHTML=X.map(([k,n,a,b,s,l,r,,q])=>`<div class="f"><div class="top"><label for="r-${k}">${n}</label>${q?`<select id="i-${k}" aria-label="Importance : ${n}"><option value="0">Ignorer</option><option value="1">Normal</option><option value="2">Important</option></select>`:""}</div><output id="o-${k}" for="r-${k}"></output><input type="range" id="r-${k}" min="${a}" max="${b}" step="${s}"><div class="ends"><span>${l}</span><span>${r}</span></div></div>`).join("");
+$("clo").innerHTML=[["","Peu importe"],...Object.entries(F)].map(([k,n])=>`<button type="button" data-f="${k}">${n}</button>`).join("");
+$("toe").innerHTML=[["","Je ne sais pas"],["E","Gros orteil le plus long"],["G","2e orteil le plus long"],["C","Orteils alignés"]].map(([k,n])=>`<button type="button" data-t="${k}">${n}</button>`).join("");
+
+function draw(){
+for(const[k,,,,,,,fn,q]of X){const e=$("r-"+k);e.value=st[k];const t=fn(st[k]);$("o-"+k).textContent=t;e.setAttribute("aria-valuetext",t);if(q){$("i-"+k).value=st.i[k];e.style.opacity=st.i[k]?1:.4}}
+document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f==st.f));
+document.querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==st.t));
+if($("q").value!=st.q)$("q").value=st.q;$("sort").value=st.o;
+$("side").innerHTML=side(st.d,st.f||"S","#ff7a2e","#0b1020","hs");$("sole").innerHTML=sole(st.w,st.d);
+$("t1").textContent=near(st.d,C);$("t2").textContent=near(st.w,W);
+const q=st.q.trim().toLowerCase();
+const all=D.map(m=>({...m,...score(m)})).sort((a,b)=>b.s-a.s||b.r-a.r);
+let R=all.filter(m=>(!st.f||m.f==st.f)&&(st.p>=200||!m.p||m.p<=st.p));
+const top=R[0];
+R=R.filter(m=>!q||(m.b+" "+m.n).toLowerCase().includes(q));
+const best=R[0]?.id;
+if(st.o=="p")R.sort((a,b)=>(a.p||999)-(b.p||999));if(st.o=="c")R.sort((a,b)=>b.c-a.c);if(st.o=="w")R.sort((a,b)=>b.w-a.w);
+const cmp=st.cmp||all.filter(m=>(!st.f||m.f==st.f)&&(st.p>=200||!m.p||m.p<=st.p)).slice(0,3).map(m=>m.id);
+$("cnt").textContent=R.length?`${R.length} modèle${R.length>1?"s":""} sur ${D.length}`:"Aucun modèle : élargissez le budget, la fermeture ou la recherche.";
+$("list").innerHTML=(st.all?R:R.slice(0,9)).map(m=>{const bad=m.parts.filter(x=>x[0]<.6).slice(0,2).map(x=>x[1]),on=cmp.includes(m.id);
+return`<li class="${m.id==best?"one":""}"><div class="hd"><div><div class="br">${m.b}</div><h3>${m.n}</h3></div><div class="pc">${m.s} %<small>compatible</small></div></div><svg viewBox="0 0 330 180" aria-hidden="true">${side(m.d,m.f,m.id==best?"#fff3e6":col[m.b],"#1c2233","c"+m.id).replaceAll(m.id==best?'fill="#fff"':"\0",'fill="#ff7a2e"')}</svg>
+<dl><div><dt>Votre taille</dt><dd>${est(m,"o")}${eu(size(m))} EU</dd></div><div><dt>Fermeture</dt><dd>${F[m.f]}</dd></div><div><dt>Prix</dt><dd>${eur(m)}</dd></div></dl>
+<div><div class="r"><span>Largeur${m.e.includes("w")?" ≈":""}</span><div class="m"><i style="width:${m.w*20}%"></i></div></div><div class="r"><span>Confort${m.e.includes("c")?" ≈":""}</span><div class="m"><i style="width:${m.c*10}%"></i></div></div><div class="r"><span>Rigidité</span><div class="m"><i style="width:${m.s1??0}%"></i></div></div></div>
+<p class="why"><b>${near(m.v,V)}, ${near(m.l,L).toLowerCase()}.</b> ${bad.length?"S'écarte de votre demande sur "+bad.join(" et ")+".":"Proche de tous vos réglages."} ${m.r?`Taille d'après ${m.r} retours.`:""}</p>
+<button type="button" class="cmp" data-c="${m.id}" aria-pressed="${on}">${on?"Retirer du comparatif":"Comparer"}</button></li>`}).join("");
+$("more").hidden=st.all||R.length<10;
+$("dk").innerHTML=top?`En tête : <b>${top.b} ${top.n}</b>, ${top.s} %`:"Aucun modèle";
+const K=cmp.map(i=>all.find(m=>m.id==i)).filter(Boolean);
+$("vn").textContent=K.length?(st.cmp?"Quatre modèles au maximum. Touchez un nom pour le retirer.":"Les trois premiers du classement. Ajoutez les vôtres avec le bouton Comparer."):"Ajoutez des modèles avec le bouton Comparer.";
+$("pick").innerHTML=K.map(m=>`<button type="button" data-c="${m.id}" aria-label="Retirer ${m.b} ${m.n}">${m.b} ${m.n} ×</button>`).join("");
+const B=[["Compatibilité",m=>m.s,m=>m.s+" %",1],["Largeur",m=>m.w*20,m=>est(m,"w")+near(m.w,W),0],["Confort",m=>m.c*10,m=>est(m,"c")+eu(m.c)+" / 10",1],["Rigidité",m=>m.s1,m=>near(m.s1/20,S),0],["Cambrure",m=>m.d*20,m=>near(m.d,C),0],["Du bloc à la voie",m=>m.v*20,m=>near(m.v,V),0],["Niveau",m=>m.l*20,m=>near(m.l,L),0],["Prix",m=>m.p/2,eur,-1],["Taille et fermeture",()=>0,m=>est(m,"o")+eu(size(m))+" EU, "+F[m.f].toLowerCase(),2]];
+$("vs").innerHTML=K.length?B.map(([n,f,t,w])=>{const v=K.map(f),o=w==1?Math.max(...v):w==-1?Math.min(...v.filter(x=>x>0)):NaN;return`<div><h3>${n}</h3>${K.map((m,i)=>`<div class="g ${v[i]==o?"a":""}"><span>${m.n}</span><b>${t(m)}</b>${w==2?"":`<div class="m"><i style="width:${v[i]}%"></i></div>`}</div>`).join("")}</div>`}).join(""):"";
+try{localStorage.setItem("chausson1",JSON.stringify(st))}catch{}
+window.claude?.hot?.snapshot?.(()=>st)}
+D.forEach(m=>m.s1=m.s*20);
+// la compatibilité écrase m.s dans les copies : la rigidité reste lisible dans s1
+
+addEventListener("input",e=>{const i=e.target.id;if(i.startsWith("r-"))st[i.slice(2)]=+e.target.value;else if(i.startsWith("i-"))st.i[i.slice(2)]=+e.target.value;else if(i=="q")st.q=e.target.value;else if(i=="sort")st.o=e.target.value;else return;draw()});
+addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if("p"in d){const z=st.z;st=d.p?{...st,...P[d.p]}:structuredClone(base);if(d.p)st.i={...st.i};else st.z=z}
+else if("f"in d)st.f=d.f;else if("t"in d)st.t=d.t;else if(b.id=="more")st.all=true;
+else if("c"in d){const id=+d.c;let c=st.cmp||[...document.querySelectorAll("#pick [data-c]")].map(x=>+x.dataset.c);const was=c.includes(id);c=was?c.filter(x=>x!=id):[...c,id].slice(-4);st.cmp=c;draw();if(!was||b.closest("#list"))document.querySelector(`#list [data-c="${id}"]`)?.focus({preventScroll:true});return}
+else return;draw()});
+const h=window.claude?.hot;if(h?.ready)h.ready(d=>{read(d);draw()});else draw();
+}</script></body></html>
