@@ -1,7 +1,7 @@
 # ClimbShoes
 
-Sélecteur de chaussons d'escalade : des curseurs (pointure, largeur, confort, bloc ou voie, rigidité, cambrure, niveau, budget) classent 44 modèles et proposent une taille.
+Climbing shoe finder: sliders (street size, width, comfort, bouldering or routes, stiffness, downturn, level, budget) rank the models and suggest a size.
 
-Tout tient dans `index.html`, sans installation ni étape de build. Ouvrez le fichier dans un navigateur pour l'essayer.
+Everything is in `index.html`, with no install or build step. Open the file in a browser to try it.
 
-Les modèles sont dans le tableau `D`, au début du script. L'ordre des champs est indiqué juste au-dessus. Un prix à `0` s'affiche « Non relevé », et les champs estimés sont signalés par `w` (largeur), `o` (taille) ou `c` (confort).
+The models are in the `D` array at the start of the script. The field order is given just above it. A price of `0` shows as "No price", and estimated fields are flagged with `w` (width), `o` (size) or `c` (comfort).
